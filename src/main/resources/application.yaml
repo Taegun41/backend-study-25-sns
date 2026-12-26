@@ -18,3 +18,7 @@ spring:
       ddl-auto: update                    # 엔티티와 비교해 바뀐 부분만 반영 (데이터 유지)
     database-platform: org.hibernate.dialect.H2Dialect   # JPA가 H2 문법으로 SQL을 만들도록 지정
     show-sql: true                        # JPA가 만든 SQL을 콘솔에 출력
+
+jwt:
+  secret: ${JWT_SECRET:local-dev-secret-key-for-study-must-be-32-bytes-or-more}
+  access-token-expiration-ms: 3600000   # 1시간 (1000ms × 60 × 60)

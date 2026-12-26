@@ -11,6 +11,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.apptivedev.sns.domain.auth.dto.TokenResponse;
+import com.apptivedev.sns.global.jwt.JwtProvider;
+
 
 @RequiredArgsConstructor
 @Service
@@ -19,6 +22,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtProvider jwtProvider;
 
     //이메일 적합성 검증 로직
     private void validDuplicateEmail(String email) {
@@ -39,7 +43,7 @@ public class AuthService {
         return UserResponse.from(savedUser);
     }
 
-    public UserResponse login(LoginRequest request){
+    public TokenResponse login(LoginRequest request){
         // 1. 이메일로 사용자 찾기 (없으면 LOGIN_FAILED)
         User user = userRepository.findByEmail(request.email()).orElseThrow(
                 () -> new CustomException(ErrorCode.LOGIN_FAILED)
@@ -49,8 +53,9 @@ public class AuthService {
         if (!passwordEncoder.matches(request.password(), user.getPassword())) {
             throw new CustomException(ErrorCode.LOGIN_FAILED);
         }
-        // 3. 통과 시 UserResponse 반환(이건 추후에 토큰으로 교체)
-        return UserResponse.from(user);
+        // 3. 통과 시 사용자 id를 담은 Access Token 발급 → TokenResponse로 포장해 반환
+        String accessToken = jwtProvider.createAccessToken(user.getId());
+        return new TokenResponse(accessToken);
     }
 
 }
